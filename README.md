@@ -1,6 +1,8 @@
 # tigr-uuid
 
-UUID v4 generation, formatting, and validation for Tigr (RFC 4122). Pure-Tigr, no native dependencies. Runs on Windows x64 and Linux x64.
+UUID version 4 formatting and validation for Tigr (RFC 4122). Pure Tigr, no dependencies. Declared targets: Windows x64 and Linux x64.
+
+> **`uuid4()` is not random.** It yields the same sequence in every process and repeats after 256 calls. For unique or unpredictable IDs, pass 16 bytes from a secure random source to `uuid4_from_bytes`. See [limitations](uuid/docs/limitations.md).
 
 ## Install
 
@@ -11,41 +13,21 @@ daomai install tigr-uuid
 ## Quick start
 
 ```tigr
-import uuid
+from uuid import uuid4_from_bytes, validate_uuid4_format
 
-id = uuid.uuid4()
-print(id)   # e.g. "550e8400-e29b-4d31-b456-426614174000"
+def main() -> None:
+    # Fixed bytes for the example; supply secure random bytes in real use.
+    id = uuid4_from_bytes([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15])
+    print(id)                           # 00010203-0405-4607-8809-0a0b0c0d0e0f
+    print(validate_uuid4_format(id))    # True
 
-ok = uuid.validate_uuid4_format(id)
-print(ok)   # True
+main()
 ```
 
-## API
+## Imports
 
-### `uuid4() -> str`
-Generate a random UUID version 4 (RFC 4122 §4.4). Returns a canonical lowercase `xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx` string with version nibble `4` and variant bits `10xx`.
+| Import | Gives | Page |
+|---|---|---|
+| `uuid` | build, generate and validate UUID v4 strings | [Usage](uuid/docs/usage.md) |
 
-Note: the default entropy source is a portable process-local seed. For unpredictable identifiers, supply platform RNG bytes via `uuid4_from_bytes`.
-
-### `uuid4_from_bytes(data: list[int]) -> str`
-Build a UUID v4 from exactly 16 caller-provided bytes. Version and variant bits are applied; values are reduced to the octet range. Useful when the caller supplies OS-level entropy.
-
-### `uuid4_from_seed(seed: int) -> str`
-Build a deterministic UUID v4 from a 64-bit integer seed. Suitable for reproducible tests.
-
-### `validate_uuid4_format(u: str) -> bool`
-Structural validator: checks length, dash positions, hex digits, version nibble `4`, and variant nibble in `{8, 9, a, b}`.
-
-### `validate_many_uuid4(n: int) -> bool`
-Generate `n` UUIDs and validate each one, also checking that the values vary (detects a broken generator).
-
-## Platform support
-
-| Platform | Status |
-|----------|--------|
-| Windows x64 | ✅ |
-| Linux x64 | ✅ |
-| Android ARM64 | ❌ |
-
-## License
-MIT or Apache-2.0 — see LICENSE files.
+Full index: [uuid/docs/README.md](uuid/docs/README.md). Licence: MIT or Apache-2.0.

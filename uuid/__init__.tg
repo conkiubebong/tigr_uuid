@@ -1,4 +1,4 @@
-# tigr-uuid / uuid.tg
+# tigr-uuid / uuid/__init__.tg
 #
 # Pure-Tigr UUID generation (RFC 4122). Needed because daomai-router-minios's
 # Go code uses `github.com/google/uuid` pervasively for client/session/job
