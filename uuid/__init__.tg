@@ -39,20 +39,28 @@
 #     SHA-256 `list[int]`-based ports a shared home, mirroring what
 #     tigr-bytesutil already did for hex codecs).
 #
-# Entropy note: the portable default below deliberately does not claim
-# cryptographic strength. It uses a process-local sequence so the same source
-# compiles on Windows and Linux without a platform-specific external call.
-# Callers that need unpredictable identifiers must provide bytes from an
-# operating-system security API through uuid4_from_bytes.
+# Entropy note: uuid4() takes its 16 bytes from the Windows system generator
+# (BCryptGenRandom) and raises OSError when it cannot; it never falls back to a
+# weaker source. Linux programs use uuid4_linux() from uuid.os_linux: a Windows
+# executable that calls a libc.so.6 function anywhere does not load, so uuid4()
+# cannot hold both calls.
 #
 # Hex formatting uses the canonical `tigr-bytesutil/hexcodec.tg` convention
 # (resolved through TIGR_PATH; the same-directory copy was deleted 2026-12-02) for byte<->hex.
 
-# Keep the core module portable across native targets. The current native
-# runtime does not expose one cross-platform entropy primitive yet, so UUIDs
-# generated here use a monotonic process-local seed. Callers requiring
-# unpredictability should supply bytes from their platform security API to
-# uuid4_from_bytes once that API is available.
+import crypto
+import fs
+import mem
+
+
+# Declared with the same signature as tigr-random and tigr-win32, so that one
+# program can use them together.
+@extern("C", dll="bcrypt.dll")
+def BCryptGenRandom(algorithm: int, buffer: int, size: u32, flags: u32) -> i32:
+    pass
+
+
+# Unused since uuid4() reads the system generator; kept so existing imports resolve.
 uuid_counter: int = 0
 
 
@@ -68,16 +76,17 @@ def _bytes_to_hex(data: list[int]) -> str:
     return out
 
 
-def _random_bytes(n: int) -> list[int]:
-    """Generate n portable process-local bytes for a v4 identifier."""
-    global uuid_counter
+def _system_random_bytes() -> list[int]:
+    """16 bytes from BCryptGenRandom. Raises OSError when the generator fails."""
+    words: list[int] = [0, 0]
+    # Flag 2 is BCRYPT_USE_SYSTEM_PREFERRED_RNG.
+    status: i32 = BCryptGenRandom(0, mem.address_of(words), u32(16), u32(2))
+    if status != i32(0):
+        raise OSError("BCryptGenRandom failed")
     out: list[int] = []
-    state: int = uuid_counter + 1
-    uuid_counter = state
     i = 0
-    while i < n:
-        state = (state * 1103515245 + 12345) % 2147483648
-        out.append(state % 256)
+    while i < 16:
+        out.append((words[i // 8] >> (8 * (i % 8))) & 255)
         i = i + 1
     return out
 
@@ -98,20 +107,15 @@ def _format_uuid_bytes(data: list[int]) -> str:
 
 def uuid4() -> str:
     """A random UUID version 4, per RFC 4122 S4.4: canonical lowercase
-    xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx string, version nibble forced to
-    4, variant (top two bits of byte 8) forced to binary 10."""
-    data = _random_bytes(16)
-
-    # Byte 6 (0-indexed), high nibble = version. RFC 4122 S4.4: set the four
-    # most significant bits of the time_hi_and_version field (byte 6 here)
-    # to the 4-bit version number 0100 (= 4).
-    data[6] = (data[6] % 16) + (4 * 16)  # (byte & 0x0f) | 0x40
-
-    # Byte 8, top two bits = variant. RFC 4122 S4.1.1: set the two most
-    # significant bits of clock_seq_hi_and_reserved (byte 8 here) to 10.
-    data[8] = (data[8] % 64) + (2 * 64)  # (byte & 0x3f) | 0x80
-
-    return _format_uuid_bytes(data)
+    xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx string, with 122 bits from the
+    Windows system generator. Raises OSError on other systems and when the
+    generator fails."""
+    # The NUL device exists in every Windows directory. The test stays out of
+    # _system_random_bytes: a Linux build replaces a whole function that calls a
+    # DLL with a trap, and the caller could not catch that.
+    if not fs.exists("NUL"):
+        raise OSError("uuid4 needs Windows; on Linux use uuid4_linux from uuid.os_linux")
+    return uuid4_from_bytes(_system_random_bytes())
 
 
 def uuid4_from_bytes(data: list[int]) -> str:
@@ -134,19 +138,18 @@ def uuid4_from_bytes(data: list[int]) -> str:
 
 
 def uuid4_from_seed(seed: int) -> str:
-    """Build a deterministic UUID v4 using a portable 64-bit-style mix.
+    """A repeatable UUID v4 for tests and fixtures: the first 16 bytes of
+    SHA-256 over the seed's decimal text, so every int is a valid seed.
 
-    The function intentionally does not access the platform RNG, so it is
-    suitable for reproducible tests and native targets without random runtime
-    support. It is not a replacement for :func:`uuid4` when unpredictability
-    is required.
+    The result is predictable from the seed. Use :func:`uuid4` for identifiers
+    that must be unique or hard to guess.
     """
-    state: int = seed
+    digest = crypto.sha256("tigr-uuid:uuid4_from_seed:" + str(seed))
+    digits = "0123456789abcdef"
     data: list[int] = []
     i = 0
     while i < 16:
-        state = (state * 1103515245 + 12345) % 2147483648
-        data.append(state % 256)
+        data.append(digits.find(digest[2 * i]) * 16 + digits.find(digest[2 * i + 1]))
         i = i + 1
     return uuid4_from_bytes(data)
 

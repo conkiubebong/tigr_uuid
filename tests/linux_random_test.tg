@@ -1,0 +1,36 @@
+# uuid4_linux() on Linux. Build on either system, run on Linux, from the repository root:
+# daomai build tests/linux_random_test.tg --path . --target=linux -o linux_random_test.elf
+
+from uuid import uuid4, validate_uuid4_format
+from uuid.os_linux import uuid4_linux
+
+
+def test_no_repeats() -> None:
+    seen: dict[str, int] = {}
+    i = 0
+    while i < 5000:
+        u = uuid4_linux()
+        assert validate_uuid4_format(u)
+        seen[u] = i
+        i = i + 1
+    assert len(seen) == 5000
+    print("5000 calls give 5000 UUIDs: PASS")
+
+
+def test_uuid4_fails_closed() -> None:
+    refused = False
+    try:
+        print(uuid4())
+    except OSError:
+        refused = True
+    assert refused
+    print("uuid4 raises OSError on Linux: PASS")
+
+
+def main() -> None:
+    test_no_repeats()
+    test_uuid4_fails_closed()
+    print("ALL LINUX TESTS PASSED")
+
+
+main()

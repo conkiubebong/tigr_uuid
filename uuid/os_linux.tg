@@ -1,0 +1,28 @@
+"""Random UUID version 4 on Linux: 16 bytes from getrandom(2) through libc.
+
+For Linux programs only: a Windows executable that calls `uuid4_linux`, even in a branch that
+is never taken, does not load. Windows programs use `uuid.uuid4`.
+"""
+
+import mem
+from uuid import uuid4_from_bytes
+
+
+# Declared with the same signature as tigr-random, so that one program can use both.
+@extern("C", dll="libc.so.6")
+def getrandom(buf: int, count: int, flags: u32) -> int:
+    pass
+
+
+def uuid4_linux() -> str:
+    """A random UUID version 4. Raises OSError when the kernel does not return 16 bytes."""
+    words: list[int] = [0, 0]
+    got: int = getrandom(mem.address_of(words), 16, u32(0))
+    if got != 16:
+        raise OSError("getrandom failed")
+    data: list[int] = []
+    i = 0
+    while i < 16:
+        data.append((words[i // 8] >> (8 * (i % 8))) & 255)
+        i = i + 1
+    return uuid4_from_bytes(data)

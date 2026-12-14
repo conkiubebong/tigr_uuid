@@ -1,10 +1,36 @@
 # Usage
 
-All functions come from the `uuid` import. UUIDs are 36-character lowercase strings in the form `xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx`, where `4` is the version and `y` is `8`, `9`, `a` or `b` (the variant).
+All functions come from the `uuid` import, except `uuid4_linux`. UUIDs are 36-character lowercase strings in the form `xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx`, where `4` is the version and `y` is `8`, `9`, `a` or `b` (the variant).
+
+## Random UUIDs on Windows
+
+`uuid4() -> str` returns a new UUID with 122 bits from `BCryptGenRandom`. It raises `OSError` if the generator fails or the program is not running on Windows.
+
+```tigr
+from uuid import uuid4
+
+def main() -> None:
+    print(uuid4())    # different on every call and in every run
+
+main()
+```
+
+## Random UUIDs on Linux
+
+`uuid4_linux() -> str`, imported from `uuid.os_linux`, does the same with `getrandom(2)` and raises `OSError` if the kernel does not return 16 bytes. Build with `daomai build --target linux-x64`. Never call it in a Windows program: the executable would not start, even if the call is in a branch that is never taken.
+
+```tigr
+from uuid.os_linux import uuid4_linux
+
+def main() -> None:
+    print(uuid4_linux())
+
+main()
+```
 
 ## Build from your own random bytes
 
-`uuid4_from_bytes(data: list[int]) -> str` is the function to use for real identifiers. The module does not collect entropy itself: you supply 16 bytes from a secure random source.
+`uuid4_from_bytes(data: list[int]) -> str` formats 16 bytes that you supply.
 
 - `data` must hold exactly 16 items, otherwise `ValueError` is raised.
 - Each value is reduced modulo 256.
@@ -27,29 +53,14 @@ main()
 
 ## Repeatable values for tests
 
-`uuid4_from_seed(seed: int) -> str` returns the same UUID for the same seed. There are only 256 different results, and seeds that differ by a multiple of 256 give the same one. See [limitations](limitations.md#seed-range).
+`uuid4_from_seed(seed: int) -> str` returns the same UUID for the same seed, on every system. Any `int` is a valid seed. The bytes are the start of SHA-256 over the seed, so the result is predictable from it: see [limitations](limitations.md#seeded-values-are-predictable).
 
 ```tigr
 from uuid import uuid4_from_seed
 
 def main() -> None:
     print(uuid4_from_seed(5) == uuid4_from_seed(5))      # True
-    print(uuid4_from_seed(5) == uuid4_from_seed(6))      # False
-    print(uuid4_from_seed(5) == uuid4_from_seed(261))    # True
-
-main()
-```
-
-## Process-local sequence
-
-`uuid4() -> str` advances a counter held in the process and derives a UUID from it. The sequence starts over in every process and repeats after 256 calls, so read [limitations](limitations.md) before using it.
-
-```tigr
-import uuid
-
-def main() -> None:
-    print(uuid.uuid4())    # a6e7943d-3283-4039-bedf-2cf58afb1871, in every run
-    print(uuid.uuid4())    # a different value
+    print(uuid4_from_seed(5) == uuid4_from_seed(261))    # False
 
 main()
 ```
@@ -71,7 +82,7 @@ main()
 
 ## Self-check
 
-`validate_many_uuid4(n: int) -> bool` calls `uuid4()` `n` times and returns `False` if any result is malformed, or if `n` is above 1 and all results are identical. It is a sanity check, not a test of randomness or uniqueness. It advances the `uuid4()` sequence.
+`validate_many_uuid4(n: int) -> bool` calls `uuid4()` `n` times and returns `False` if any result is malformed, or if `n` is above 1 and all results are identical. It is a sanity check, not a test of randomness or uniqueness. Like `uuid4()`, it works on Windows only.
 
 ```tigr
 from uuid import validate_many_uuid4

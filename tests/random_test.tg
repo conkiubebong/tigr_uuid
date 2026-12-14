@@ -1,0 +1,56 @@
+# uuid4() on Windows. Run from the repository root:
+# daomai run --path . tests/random_test.tg
+
+from uuid import uuid4, validate_uuid4_format, validate_many_uuid4
+
+
+def test_not_a_fixed_sequence() -> None:
+    # The first values of the counter-based generator that uuid4() replaced.
+    first = uuid4()
+    assert validate_uuid4_format(first)
+    assert first != "a6e7943d-3283-4039-bedf-2cf58afb1871"
+    print("first value is not the old fixed one: PASS")
+
+
+def test_no_repeats() -> None:
+    seen: dict[str, int] = {}
+    i = 0
+    while i < 5000:
+        u = uuid4()
+        assert validate_uuid4_format(u)
+        seen[u] = i
+        i = i + 1
+    assert len(seen) == 5000
+    print("5000 calls give 5000 UUIDs: PASS")
+
+
+def test_every_random_digit_varies() -> None:
+    # Each hex position outside the dashes and the version digit takes several values.
+    samples: list[str] = []
+    i = 0
+    while i < 512:
+        samples.append(uuid4())
+        i = i + 1
+    position = 0
+    while position < 36:
+        if position != 8 and position != 13 and position != 14 and position != 18 and position != 23:
+            values: dict[str, int] = {}
+            for u in samples:
+                values[u[position]] = 1
+            expected = 16
+            if position == 19:
+                expected = 4
+            assert len(values) == expected
+        position = position + 1
+    print("every random digit varies: PASS")
+
+
+def main() -> None:
+    test_not_a_fixed_sequence()
+    test_no_repeats()
+    test_every_random_digit_varies()
+    assert validate_many_uuid4(100)
+    print("ALL RANDOM TESTS PASSED")
+
+
+main()

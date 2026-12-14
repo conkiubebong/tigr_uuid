@@ -1,7 +1,7 @@
 # tigr-uuid documentation
 
 - [Usage](usage.md): build, generate and validate UUIDs; every public function.
-- [Limitations](limitations.md): why `uuid4()` must not be used for unique or secret IDs, and what else is missing.
+- [Limitations](limitations.md): platform rules, the flaw in releases up to v0.1.7, and what is missing.
 
 ## Platforms
 

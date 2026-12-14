@@ -1,0 +1,51 @@
+# uuid4_from_seed and uuid4_from_bytes, on every target.
+# Run from the repository root: daomai run --path . tests/seed_test.tg
+
+from uuid import uuid4_from_seed, uuid4_from_bytes, validate_uuid4_format
+
+
+def test_distinct_seeds() -> None:
+    seen: dict[str, int] = {}
+    seed = 0
+    while seed < 2000:
+        u = uuid4_from_seed(seed)
+        assert validate_uuid4_format(u)
+        assert u == uuid4_from_seed(seed)
+        seen[u] = seed
+        seed = seed + 1
+    assert len(seen) == 2000
+    assert uuid4_from_seed(5) != uuid4_from_seed(261)
+    print("2000 seeds give 2000 UUIDs: PASS")
+
+
+def test_extreme_seeds() -> None:
+    low = -9223372036854775807 - 1
+    high = 9223372036854775807
+    seeds = [low, low + 1, -10000000000, -1, 0, 1, 10000000000, high - 1, high]
+    seen: dict[str, int] = {}
+    for seed in seeds:
+        u = uuid4_from_seed(seed)
+        assert validate_uuid4_format(u)
+        seen[u] = seed
+    assert len(seen) == len(seeds)
+    print("extreme seeds do not trap: PASS")
+
+
+def test_from_bytes_range() -> None:
+    negative: list[int] = []
+    i = 0
+    while i < 16:
+        negative.append(-1)
+        i = i + 1
+    assert uuid4_from_bytes(negative) == "ffffffff-ffff-4fff-bfff-ffffffffffff"
+    print("values are reduced modulo 256: PASS")
+
+
+def main() -> None:
+    test_distinct_seeds()
+    test_extreme_seeds()
+    test_from_bytes_range()
+    print("ALL SEED TESTS PASSED")
+
+
+main()
