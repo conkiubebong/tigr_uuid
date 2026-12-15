@@ -1,6 +1,10 @@
 {
   "name": "tigr_uuid",
   "description": "Portable Tigr UUID v4 formatting, validation, and deterministic generation helpers.",
+  "summary": "UUID version 4 (RFC 4122) generation, formatting and validation, with random bytes from the OS; releases up to 0.1.7 have an unsafe uuid4().",
+  "domain": "data-formats",
+  "use_when": "Generate or validate UUID v4 strings; use v0.2.0 or later for random IDs.",
+  "keywords": ["uuid", "guid", "uuid4", "rfc 4122", "identifier", "random id", "validate"],
   "latest": "v0.2.0",
   "versions": {
     "v0.1.6": {
