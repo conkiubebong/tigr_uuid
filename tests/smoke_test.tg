@@ -1,11 +1,11 @@
-# tigr-uuid smoke test. Run: tigr run smoke_test.tg
+# tigr_uuid smoke test. Run: tigr run smoke_test.tg
 #
 # Validates uuid4() structural invariants across many generated values
 # (not just one - v4 is random by design, no fixed test vector exists).
 
 from uuid import uuid4_from_seed, validate_uuid4_format
 
-print("tigr-uuid smoke test")
+print("tigr_uuid smoke test")
 
 u1 = uuid4_from_seed(20261211)
 print("sample uuid4(): " + u1)

@@ -1,4 +1,4 @@
-# tigr-uuid / uuid/__init__.tg
+# tigr_uuid / uuid/__init__.tg
 #
 # Pure-Tigr UUID generation (RFC 4122). Needed because daomai-router-minios's
 # Go code uses `github.com/google/uuid` pervasively for client/session/job
@@ -12,7 +12,7 @@
 #     existing `crypto.sha1`-style builtin first): Tigr's compiler DOES have
 #     a wired `crypto.sha1(data: str) -> str` builtin (`Op::CryptoHash` /
 #     `HashKind::Sha1`, crates/tigr_eval/src/lib.rs ~line 3117), BUT - exactly
-#     like `crypto.sha256` (see tigr-yescrypt/sha256.tg's header, which hit
+#     like `crypto.sha256` (see tigr_yescrypt/sha256.tg's header, which hit
 #     the identical issue) - it hashes the Rust `String`'s UTF-8 BYTES of
 #     whatever Tigr `str` you pass it, not an arbitrary byte buffer. UUID v5
 #     (RFC 4122 S4.3) needs SHA-1 over
@@ -30,14 +30,14 @@
 #     This is the exact same root cause as gap #9 (`bytes` is lossy UTF-8)
 #     already documented for sha256; see KNOWN_COMPILER_GAPS.md for the new
 #     entry logged by this task. Fixing it properly means porting SHA-1 from
-#     scratch over `list[int]` (same pattern as tigr-yescrypt/sha256.tg, a
+#     scratch over `list[int]` (same pattern as tigr_yescrypt/sha256.tg, a
 #     genuine multi-hour undertaking - FIPS 180-1 message schedule, padding,
 #     64-bit bit-length field, etc.) which the task brief explicitly says to
 #     defer rather than duplicate here. v4 alone is a complete, valid,
 #     self-contained deliverable; v5 is left for a dedicated follow-up task
-#     (ideally one that also gives tigr-yescrypt's/tigr-argon2's SHA-1/
+#     (ideally one that also gives tigr_yescrypt's/tigr_argon2's SHA-1/
 #     SHA-256 `list[int]`-based ports a shared home, mirroring what
-#     tigr-bytesutil already did for hex codecs).
+#     tigr_bytesutil already did for hex codecs).
 #
 # Entropy note: uuid4() takes its 16 bytes from the Windows system generator
 # (BCryptGenRandom) and raises OSError when it cannot; it never falls back to a
@@ -45,7 +45,7 @@
 # executable that calls a libc.so.6 function anywhere does not load, so uuid4()
 # cannot hold both calls.
 #
-# Hex formatting uses the canonical `tigr-bytesutil/hexcodec.tg` convention
+# Hex formatting uses the canonical `tigr_bytesutil/hexcodec.tg` convention
 # (resolved through TIGR_PATH; the same-directory copy was deleted 2026-12-02) for byte<->hex.
 
 import crypto
@@ -53,7 +53,7 @@ import fs
 import mem
 
 
-# Declared with the same signature as tigr-random and tigr-win32, so that one
+# Declared with the same signature as tigr_random and tigr_win32, so that one
 # program can use them together.
 @extern("C", dll="bcrypt.dll")
 def BCryptGenRandom(algorithm: int, buffer: int, size: u32, flags: u32) -> i32:

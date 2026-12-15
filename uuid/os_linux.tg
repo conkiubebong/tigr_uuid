@@ -8,7 +8,7 @@ import mem
 from uuid import uuid4_from_bytes
 
 
-# Declared with the same signature as tigr-random, so that one program can use both.
+# Declared with the same signature as tigr_random, so that one program can use both.
 @extern("C", dll="libc.so.6")
 def getrandom(buf: int, count: int, flags: u32) -> int:
     pass
