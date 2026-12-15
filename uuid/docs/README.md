@@ -1,4 +1,4 @@
-# tigr-uuid documentation
+# tigr_uuid documentation
 
 - [Usage](usage.md): build, generate and validate UUIDs; every public function.
 - [Limitations](limitations.md): platform rules, the flaw in releases up to v0.1.7, and what is missing.

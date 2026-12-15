@@ -2,7 +2,7 @@
 
 ## Capabilities
 
-Install `tigr-uuid` with `daomai install tigr-uuid` and import `uuid`. There are no external module dependencies; random UUIDs use the system libraries `bcrypt.dll` (Windows) and `libc.so.6` (Linux). The release declares Windows x64 and Linux x64.
+Install `tigr_uuid` with `daomai install tigr_uuid` and import `uuid`. There are no external module dependencies; random UUIDs use the system libraries `bcrypt.dll` (Windows) and `libc.so.6` (Linux). The release declares Windows x64 and Linux x64.
 
 | Task | Public API | Source |
 | --- | --- | --- |
@@ -16,7 +16,7 @@ Install `tigr-uuid` with `daomai install tigr-uuid` and import `uuid`. There are
 
 See the [usage page](docs/usage.md) for examples.
 
-Generated from the current .tg source tree for **tigr-uuid**.
+Generated from the current .tg source tree for **tigr_uuid**.
 
 - Distribution/import identifiers: `uuid`, `uuid.os_linux`
 

@@ -1,4 +1,4 @@
-# tigr-uuid
+# tigr_uuid
 
 UUID version 4 formatting and validation for Tigr (RFC 4122). No module dependencies; random UUIDs come from the operating system (`bcrypt.dll` on Windows, `libc.so.6` on Linux). Declared targets: Windows x64 and Linux x64.
 
@@ -7,7 +7,7 @@ UUID version 4 formatting and validation for Tigr (RFC 4122). No module dependen
 ## Install
 
 ```
-daomai install tigr-uuid
+daomai install tigr_uuid
 ```
 
 ## Quick start

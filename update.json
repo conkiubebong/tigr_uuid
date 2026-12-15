@@ -1,5 +1,5 @@
 {
-  "name": "tigr-uuid",
+  "name": "tigr_uuid",
   "description": "Portable Tigr UUID v4 formatting, validation, and deterministic generation helpers.",
   "latest": "v0.1.7",
   "versions": {
